@@ -14,16 +14,21 @@
 ## 설치
 
 ```bash
-pip install -r requirements.txt
 cp -R skills/rfp-qa-kit ~/.claude/skills/
 ```
+
+스킬 자체는 표준 라이브러리만 씁니다. 의존성(pyoxigraph, rdflib, pyshacl, playwright)은 새로 만드는 QA 저장소의 가상환경에 설치됩니다(`--venv`).
 
 ## 사용
 
 ```bash
 python3 skills/rfp-qa-kit/scripts/init_qa_repo.py ./acme-qa --code ACME --name "애크미" \
-  --ns https://example.com/acme/qa --repo-url https://github.com/<계정>/acme-qa --site-url https://admin.example.com
+  --ns https://example.com/acme/qa --repo-url https://github.com/<계정>/acme-qa --site-url https://admin.example.com --venv
+cd acme-qa && source .venv/bin/activate
 ```
+
+- `--venv`: 저장소 안에 `.venv`를 만들고 의존성을 설치해 그 Python으로 첫 빌드·점검을 돌립니다. 커밋 전 훅도 `.venv`가 있으면 그 Python을 씁니다.
+- `--browser`: `--venv`와 함께 쓰면 TC 브라우저 실행용 Playwright Chromium까지 설치합니다.
 
 자세한 절차는 [skills/rfp-qa-kit/SKILL.md](skills/rfp-qa-kit/SKILL.md)를 보세요.
 

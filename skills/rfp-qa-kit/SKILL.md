@@ -1,6 +1,6 @@
 ---
 name: rfp-qa-kit
-version: 0.1.0
+version: 0.2.0
 description: 관리자 웹 서비스의 QA 저장소를 RFP(요구사항) → 세부 정책 → 데이터·화면 → TC 순서로 TTL 정본에서 만들고 운영하는 키트. 새 서비스 QA 저장소 생성(init_qa_repo.py), RFP·정책·사이트맵 abox 작성, SHACL 검증, RFP·IA·접근권한·화면 요소·기능/영향 TC·테스트 계정·브리핑 생성, 고정 폴더 구조와 커밋 전 훅, 브랜치·머지 시 버전 규칙, context-memory 기록을 다룬다. 사용자가 "QA 저장소 만들어", "이 서비스도 TC 뽑자", "RFP로 테스트 케이스", "rfp-qa-kit"라고 할 때 사용한다.
 ---
 
@@ -18,6 +18,7 @@ python3 ~/.claude/skills/rfp-qa-kit/scripts/init_qa_repo.py <대상 폴더> \
   --site-url https://admin.example.com
 ```
 
+- `--venv`를 붙이면 저장소 안에 .venv를 만들고 requirements.txt를 설치해 그 Python으로 점검한다(시스템 Python을 건드리지 않는다). TC 브라우저 실행까지 쓸 거면 `--browser`도 붙여 Playwright Chromium을 설치한다. 이후 `source .venv/bin/activate`로 쓰고, 커밋 전 훅은 .venv가 있으면 자동으로 그 Python을 쓴다.
 - 코드(code)·이름(name)·네임스페이스는 사용자에게 먼저 묻고 정한다(이름을 임의로 짓지 않는다).
 - 시작용 abox(로그인 요구사항 1, 정책 1, 화면 2, 계정 종류 1, 테스트 계정 1)를 넣고 git init, 커밋 전 훅 연결, 검증·빌드·브리핑·구조 점검을 한 번 돌린다. 커밋은 하지 않는다.
 - 이후 저장소의 README.md와 CLAUDE.md가 그 저장소의 운영 규칙이다. 작업 전에 읽는다.
