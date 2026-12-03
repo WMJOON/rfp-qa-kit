@@ -1,0 +1,12 @@
+# 브리핑용 기록: 미해결 이슈와 빌드(구성 abox 포함)에 연결된 결정·변경
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT DISTINCT ?r ?type ?date ?title ?status WHERE {
+  ?r a prov:Entity ; dcterms:type ?type ; dcterms:date ?date ; dcterms:title ?title .
+  OPTIONAL { ?r skos:editorialNote ?status }
+  FILTER NOT EXISTS { ?r dcterms:isReplacedBy ?x }
+  { ?r skos:editorialNote "open" }
+  UNION { ?r dcterms:relation ?BUILD }
+  UNION { ?BUILD prov:wasDerivedFrom ?src . ?r dcterms:relation ?src }
+} ORDER BY ?type DESC(?date) ?r

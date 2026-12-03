@@ -1,0 +1,7 @@
+# abox 파일별 버전과 생성일 (requirements·entity·sitemap)
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?part ?version ?created WHERE {
+  ?o a owl:Ontology ; owl:versionInfo ?version ; dcterms:created ?created .
+  BIND(STRAFTER(STR(?o), "__NS__/") AS ?part)
+}

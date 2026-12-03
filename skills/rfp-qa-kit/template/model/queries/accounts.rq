@@ -1,0 +1,9 @@
+# 테스트 계정 목록: 계정 종류, 권한 워크플레이스, .env 키, 그 계정으로 점검하는 정책 수
+PREFIX t2: <__NS__#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?id ?label ?role ?scope (GROUP_CONCAT(DISTINCT ?key; separator=", ") AS ?keys) (COUNT(DISTINCT ?pol) AS ?policies) WHERE {
+  ?acc a t2:TestAccount ; skos:notation ?id ; rdfs:label ?label ; t2:accountRole ?r ; t2:workplaceScope ?scope ; t2:envKey ?key .
+  ?r rdfs:label ?role .
+  OPTIONAL { ?pol t2:testedAs ?r }
+} GROUP BY ?id ?label ?role ?scope ORDER BY ?id

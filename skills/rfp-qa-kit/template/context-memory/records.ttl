@@ -1,0 +1,14 @@
+@prefix cm:      <__NS__/memory/> .
+@prefix ds:      <__NS__/dataset/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+
+# __SVC__ QA context-memory (정본). 기록 기준은 context-memory/README.md.
+# 스키마 model/context-memory.tbox.ttl, 규칙(SHACL) model/context-memory.shapes.ttl. 검증: python3 script/memory.py check
+
+<__NS__/memory/records> a owl:Ontology ;
+    owl:imports <__NS__/memory> .

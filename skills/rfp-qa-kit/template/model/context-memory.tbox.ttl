@@ -1,0 +1,26 @@
+@prefix rm:      <__NS__/repo#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix dcat:    <http://www.w3.org/ns/dcat#> .
+
+# ---------------------------------------------------------------
+# context-memory 기록 스키마. 정본 데이터는 context-memory/records.ttl, 규칙은 model/context-memory.shapes.ttl.
+# 기록은 prov:Entity, 관련 버전은 dcterms:relation → model/version/dataset-registry.ttl의 dcat:Dataset.
+# ---------------------------------------------------------------
+
+<__NS__/memory> a owl:Ontology ;
+    rdfs:label "__SVC__ QA context-memory 스키마"@ko ;
+    owl:imports <__NS__/repo> .
+
+# 기록(context-memory/records.ttl): prov:Entity + dcterms:type/date/title/description + relation(데이터셋) + references + isReplacedBy
+prov:Entity rdfs:comment "context-memory 기록"@ko .
+rm:recordType a skos:ConceptScheme ; rdfs:label "기록 종류"@ko ; skos:hasTopConcept rm:decision , rm:change , rm:issue .
+rm:decision skos:notation "decision" ; skos:prefLabel "결정"@ko ; skos:inScheme rm:recordType .
+rm:change   skos:notation "change"   ; skos:prefLabel "버전 변경 이유"@ko ; skos:inScheme rm:recordType .
+rm:issue    skos:notation "issue"    ; skos:prefLabel "추적 이슈"@ko ; skos:inScheme rm:recordType .
+rm:issueStatus a skos:ConceptScheme ; rdfs:label "이슈 상태"@ko ; skos:hasTopConcept rm:open , rm:closed .
+rm:open   skos:notation "open"   ; skos:prefLabel "미해결"@ko ; skos:inScheme rm:issueStatus .
+rm:closed skos:notation "closed" ; skos:prefLabel "해결"@ko ; skos:inScheme rm:issueStatus .

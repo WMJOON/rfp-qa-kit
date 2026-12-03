@@ -1,0 +1,38 @@
+@base <__REPO_URL__/blob/main/> .
+@prefix ds:      <__NS__/dataset/> .
+@prefix dcat:    <http://www.w3.org/ns/dcat#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------------------------------------------------------------
+# __SVC__ QA 빌드 레지스트리. 빌드 버전과 그 빌드를 만든 abox 버전을 기록한다.
+# 빌드는 단일 버전(v0.1.0, v0.1.1 ...)을 쓰고, 어느 abox 버전으로 만들었는지는 prov:wasDerivedFrom으로 남긴다.
+# abox 항목은 새 abox 버전을 만들 때 직접 추가하고, 빌드 항목은 script/build_qa.py가 추가한다.
+# 저장소 구조는 directory.ttl, 변경 이유는 context-memory/에서 관리한다.
+# IRI: ds:<종류>-<버전> (종류 = requirements, entity, sitemap, build)
+# ---------------------------------------------------------------
+
+ds:catalog a dcat:Catalog ;
+    rdfs:label "__SVC__ QA 데이터셋"@ko ;
+    dcat:dataset ds:requirements-v0.1.0 , ds:entity-v0.1.0 , ds:sitemap-v0.1.0 .
+
+# ---- abox ----
+ds:requirements-v0.1.0 a dcat:Dataset ;
+    rdfs:label "요구사항·세부 정책 abox"@ko ; dcterms:type "requirements" ;
+    owl:versionInfo "v0.1.0" ; dcterms:created "__DATE__"^^xsd:date ;
+    dcat:downloadURL <model/version/requirements/__SVC__-qa-abox-requirements-v0.1.0-__DATE__.ttl> .
+
+ds:entity-v0.1.0 a dcat:Dataset ;
+    rdfs:label "데이터·의존관계 abox"@ko ; dcterms:type "entity" ;
+    owl:versionInfo "v0.1.0" ; dcterms:created "__DATE__"^^xsd:date ;
+    dcat:downloadURL <model/version/entity/__SVC__-qa-abox-entity-v0.1.0-__DATE__.ttl> .
+
+ds:sitemap-v0.1.0 a dcat:Dataset ;
+    rdfs:label "화면·메뉴·화면 요소 abox"@ko ; dcterms:type "sitemap" ;
+    owl:versionInfo "v0.1.0" ; dcterms:created "__DATE__"^^xsd:date ;
+    dcat:downloadURL <model/version/sitemap/__SVC__-qa-abox-sitemap-v0.1.0-__DATE__.ttl> .
+
+# ---- build (script/build_qa.py가 추가) ----

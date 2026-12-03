@@ -1,0 +1,10 @@
+# 화면 요소와 Playwright locator (role+name 우선, 없으면 cssSelector)
+PREFIX t2: <__NS__#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?id ?label ?screenLabel ?path ?type ?role ?name ?css (GROUP_CONCAT(DISTINCT ?viewLabel; separator=", ") AS ?views) WHERE {
+  ?el a t2:UIElement ; skos:notation ?id ; rdfs:label ?label ; t2:onScreen ?scr ; t2:elementType ?type ; t2:role ?role ; t2:availableIn/rdfs:label ?viewLabel .
+  ?scr rdfs:label ?screenLabel ; skos:notation ?path .
+  OPTIONAL { ?el t2:accessibleName ?name }
+  OPTIONAL { ?el t2:cssSelector ?css }
+} GROUP BY ?id ?label ?screenLabel ?path ?type ?role ?name ?css ORDER BY ?path ?id

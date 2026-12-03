@@ -1,0 +1,11 @@
+# 데이터 변경 영향: 데이터 ?do에 dependsOn으로 (전이적으로) 기대는 화면·정책·데이터
+# affects는 dependsOn의 역방향이라 여기서 계산한다. ?direct는 한 단계 의존 여부.
+PREFIX t2: <__NS__#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?do ?doLabel ?doId ?target ?targetLabel ?targetId ?kind ?direct WHERE {
+  ?do a t2:DataObject ; rdfs:label ?doLabel ; skos:notation ?doId .
+  ?target t2:dependsOn+ ?do ; rdfs:label ?targetLabel ; skos:notation ?targetId ; a ?k .
+  VALUES (?k ?kind) { (t2:Screen "화면") (t2:Policy "정책") (t2:DataObject "데이터") }
+  BIND(EXISTS { ?target t2:dependsOn ?do } AS ?direct)
+} ORDER BY ?doId ?kind ?targetId

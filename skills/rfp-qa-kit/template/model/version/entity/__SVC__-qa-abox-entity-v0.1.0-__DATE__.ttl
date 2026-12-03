@@ -1,0 +1,21 @@
+@prefix t2:   <__NS__#> .
+@prefix req:  <__NS__/req/> .
+@prefix pol:  <__NS__/pol/> .
+@prefix scr:  <__NS__/scr/> .
+@prefix do:   <__NS__/do/> .
+@prefix view: <__NS__/view/> .
+@prefix ui:   <__NS__/ui/> .
+@prefix role: <__NS__/role/> .
+@prefix account: <__NS__/account/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<__NS__/entity> a owl:Ontology ; owl:imports <__NS__/tbox> ; rdfs:label "__SVC__ QA entity"@ko ; owl:versionInfo "v0.1.0" ; dcterms:created "__DATE__"^^xsd:date .
+
+# 데이터와 의존관계. skos:scopeNote는 데이터가 바뀌었을 때 화면에서 확인할 기준
+do:account a t2:DataObject ; skos:notation "account" ; rdfs:label "관리자 계정"@ko ;
+    skos:scopeNote "계정 정보가 바뀌면 로그인과 헤더 프로필에 반영된다."@ko .

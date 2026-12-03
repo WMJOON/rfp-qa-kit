@@ -1,0 +1,7 @@
+# 빌드와 구성 abox (model/version/dataset-registry.ttl)
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?build ?version ?source WHERE {
+  ?build dcterms:type "build" ; owl:versionInfo ?version ; prov:wasDerivedFrom ?source .
+} ORDER BY ?version ?source

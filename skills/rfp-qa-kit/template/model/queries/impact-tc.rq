@@ -1,0 +1,18 @@
+# 영향 TC: 데이터(do)를 바꾸는 정책들과, 그 데이터에 (전이적으로) 기대는 화면(정책 적용 화면 제외)
+# 한 행 = (바뀌는 데이터, 영향 화면, 화면이 직접 기대는 데이터 mid). 같은 데이터를 바꾸는 정책은 하나로 묶는다.
+# 기대 결과는 mid의 skos:scopeNote(변경 시 확인 기준)로 만든다.
+PREFIX t2: <__NS__#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?doId ?doLabel ?scrLabel ?scrPath ?midId ?midLabel ?midNote
+       (GROUP_CONCAT(DISTINCT ?polId; separator=", ") AS ?polIds)
+       (GROUP_CONCAT(DISTINCT CONCAT(?polLabel, "(", ?polId, ")"); separator=", ") AS ?polRefs)
+       (GROUP_CONCAT(DISTINCT ?reqId; separator=", ") AS ?reqIds) WHERE {
+  ?pol a t2:Policy ; t2:writes ?do ; skos:notation ?polId ; rdfs:label ?polLabel .
+  OPTIONAL { ?pol t2:refines/skos:notation ?reqId }  # 출처 없는 정책도 영향 TC를 낸다
+  ?do rdfs:label ?doLabel ; skos:notation ?doId .
+  ?scr a t2:Screen ; t2:dependsOn ?mid ; rdfs:label ?scrLabel ; skos:notation ?scrPath .
+  ?mid t2:dependsOn* ?do ; skos:notation ?midId ; rdfs:label ?midLabel ; skos:scopeNote ?midNote .
+  # 같은 데이터를 바꾸는 정책 가운데 하나라도 이 화면에 적용되면 그 정책의 기능 TC가 이미 본다
+  FILTER NOT EXISTS { ?p2 t2:writes ?do ; t2:appliesTo ?scr }
+} GROUP BY ?doId ?doLabel ?scrLabel ?scrPath ?midId ?midLabel ?midNote ORDER BY ?doId ?scrPath ?midId

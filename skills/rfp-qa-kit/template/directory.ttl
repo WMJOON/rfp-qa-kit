@@ -1,0 +1,68 @@
+@prefix dir:     <__NS__/dir/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+
+# ---------------------------------------------------------------
+# __SVC__ QA 저장소 구조(정본). script/check_structure.py가 이 선언과 실제 파일을 대조한다.
+# skos:notation = 저장소 기준 경로(디렉토리는 / 로 끝남, 글롭 허용)
+# dcterms:type   = directory | file | files(글롭으로 묶은 파일) | slot(빌드 폴더마다 정확히 1개) | optionalSlot(빌드 폴더마다 0개 이상)
+# dcterms:isPartOf = 상위 디렉토리
+# dcterms:requires = 이 항목이 있어야 동작하는 다른 항목
+# 커밋하지 않는 경로(.env, runs/)는 .gitignore에서 관리하고 여기 넣지 않는다.
+# ---------------------------------------------------------------
+
+dir:root a skos:Concept ; skos:notation "./" ; dcterms:type "directory" ; rdfs:label "저장소 최상위"@ko .
+dir:readme a skos:Concept ; skos:notation "README.md" ; dcterms:type "file" ; dcterms:isPartOf dir:root ; rdfs:label "저장소 안내"@ko .
+dir:claudeMd a skos:Concept ; skos:notation "CLAUDE.md" ; dcterms:type "file" ; dcterms:isPartOf dir:root ; rdfs:label "에이전트 작업 규칙"@ko .
+dir:directory a skos:Concept ; skos:notation "directory.ttl" ; dcterms:type "file" ; dcterms:isPartOf dir:root ; rdfs:label "저장소 구조(이 파일)"@ko ; dcterms:requires dir:repoShapes .
+dir:requirementsTxt a skos:Concept ; skos:notation "requirements.txt" ; dcterms:type "file" ; dcterms:isPartOf dir:root ; rdfs:label "Python 라이브러리"@ko .
+dir:envExample a skos:Concept ; skos:notation ".env.example" ; dcterms:type "file" ; dcterms:isPartOf dir:root ; rdfs:label "실행 설정 견본"@ko .
+dir:gitignore a skos:Concept ; skos:notation ".gitignore" ; dcterms:type "file" ; dcterms:isPartOf dir:root ; rdfs:label "커밋 제외 목록"@ko .
+
+dir:docs a skos:Concept ; skos:notation "docs/" ; dcterms:type "directory" ; dcterms:isPartOf dir:root ; rdfs:label "문서"@ko .
+dir:docsFiles a skos:Concept ; skos:notation "docs/*.md" ; dcterms:type "files" ; dcterms:isPartOf dir:docs ; rdfs:label "문서 파일(권장 사용 도구 등)"@ko .
+
+dir:model a skos:Concept ; skos:notation "model/" ; dcterms:type "directory" ; dcterms:isPartOf dir:root ; rdfs:label "버전과 무관한 기본 데이터"@ko .
+dir:tbox a skos:Concept ; skos:notation "model/__svc__-qa.tbox.ttl" ; dcterms:type "file" ; dcterms:isPartOf dir:model ; rdfs:label "스키마(TBox)"@ko .
+dir:shapes a skos:Concept ; skos:notation "model/__svc__-qa.shapes.ttl" ; dcterms:type "file" ; dcterms:isPartOf dir:model ; rdfs:label "규칙(SHACL, IRI 네이밍 컨벤션)"@ko ; dcterms:requires dir:tbox .
+dir:repoTbox a skos:Concept ; skos:notation "model/repo.tbox.ttl" ; dcterms:type "file" ; dcterms:isPartOf dir:model ; rdfs:label "저장소 관리 스키마(구조·레지스트리·기록)"@ko .
+dir:repoShapes a skos:Concept ; skos:notation "model/repo.shapes.ttl" ; dcterms:type "file" ; dcterms:isPartOf dir:model ; rdfs:label "저장소 관리 규칙(SHACL)"@ko ; dcterms:requires dir:repoTbox .
+dir:cmTbox a skos:Concept ; skos:notation "model/context-memory.tbox.ttl" ; dcterms:type "file" ; dcterms:isPartOf dir:model ; rdfs:label "context-memory 기록 스키마"@ko ; dcterms:requires dir:repoTbox .
+dir:cmShapes a skos:Concept ; skos:notation "model/context-memory.shapes.ttl" ; dcterms:type "file" ; dcterms:isPartOf dir:model ; rdfs:label "context-memory 기록 규칙(SHACL)"@ko ; dcterms:requires dir:cmTbox .
+dir:fixtures a skos:Concept ; skos:notation "model/fixtures/" ; dcterms:type "directory" ; dcterms:isPartOf dir:model ; rdfs:label "규칙 위반 예시"@ko .
+dir:fixtureFiles a skos:Concept ; skos:notation "model/fixtures/*.ttl" ; dcterms:type "files" ; dcterms:isPartOf dir:fixtures ; rdfs:label "위반 예시 TTL"@ko .
+dir:queries a skos:Concept ; skos:notation "model/queries/" ; dcterms:type "directory" ; dcterms:isPartOf dir:model ; rdfs:label "SPARQL 쿼리"@ko .
+dir:queryFiles a skos:Concept ; skos:notation "model/queries/*.rq" ; dcterms:type "files" ; dcterms:isPartOf dir:queries ; rdfs:label "쿼리 파일"@ko ; dcterms:requires dir:tbox .
+
+dir:script a skos:Concept ; skos:notation "script/" ; dcterms:type "directory" ; dcterms:isPartOf dir:root ; rdfs:label "스크립트"@ko .
+dir:scriptFiles a skos:Concept ; skos:notation "script/*.py" ; dcterms:type "files" ; dcterms:isPartOf dir:script ; rdfs:label "수집·검증·생성·실행 스크립트"@ko .
+
+dir:version a skos:Concept ; skos:notation "model/version/" ; dcterms:type "directory" ; dcterms:isPartOf dir:model ; rdfs:label "버전 데이터"@ko .
+dir:registry a skos:Concept ; skos:notation "model/version/dataset-registry.ttl" ; dcterms:type "file" ; dcterms:isPartOf dir:version ; rdfs:label "빌드 레지스트리(빌드 버전과 구성 abox 버전)"@ko ; dcterms:requires dir:repoShapes .
+dir:aboxRequirements a skos:Concept ; skos:notation "model/version/requirements/" ; dcterms:type "directory" ; dcterms:isPartOf dir:version ; rdfs:label "요구사항·세부 정책 abox"@ko .
+dir:aboxRequirementsFiles a skos:Concept ; skos:notation "model/version/requirements/__SVC__-qa-abox-requirements-v*.ttl" ; dcterms:type "files" ; dcterms:isPartOf dir:aboxRequirements ; rdfs:label "버전별 파일"@ko ; dcterms:requires dir:tbox .
+dir:aboxEntity a skos:Concept ; skos:notation "model/version/entity/" ; dcterms:type "directory" ; dcterms:isPartOf dir:version ; rdfs:label "데이터·의존관계 abox"@ko .
+dir:aboxEntityFiles a skos:Concept ; skos:notation "model/version/entity/__SVC__-qa-abox-entity-v*.ttl" ; dcterms:type "files" ; dcterms:isPartOf dir:aboxEntity ; rdfs:label "버전별 파일"@ko ; dcterms:requires dir:tbox .
+dir:aboxSitemap a skos:Concept ; skos:notation "model/version/sitemap/" ; dcterms:type "directory" ; dcterms:isPartOf dir:version ; rdfs:label "화면·메뉴·화면 요소 abox"@ko .
+dir:aboxSitemapFiles a skos:Concept ; skos:notation "model/version/sitemap/__SVC__-qa-abox-sitemap-v*.ttl" ; dcterms:type "files" ; dcterms:isPartOf dir:aboxSitemap ; rdfs:label "버전별 파일"@ko ; dcterms:requires dir:tbox .
+dir:build a skos:Concept ; skos:notation "test-case/" ; dcterms:type "directory" ; dcterms:isPartOf dir:root ; rdfs:label "빌드 산출물(빌드 버전별 폴더)"@ko ; dcterms:requires dir:registry .
+# ---- 빌드 폴더 고정 구조(v0.1.1부터). {v}는 빌드 버전. slot = 폴더마다 정확히 1개, optionalSlot = 0개 이상(실행 결과) ----
+# 이 목록에 없는 파일이 빌드 폴더에 있으면 구조 점검이 실패한다. 구조를 바꾸려면 사용자 승인 후 여기부터 고친다.
+dir:buildBrief a skos:Concept ; skos:notation "test-case/{v}/01_BRIEF-{v}-*.md" ; dcterms:type "slot" ; dcterms:isPartOf dir:build ; rdfs:label "01 브리핑"@ko .
+dir:buildAccount a skos:Concept ; skos:notation "test-case/{v}/02_ACCOUNT-{v}-*.csv" ; dcterms:type "slot" ; dcterms:isPartOf dir:build ; rdfs:label "02 테스트 계정 목록과 로그인 결과"@ko .
+dir:buildTestResult a skos:Concept ; skos:notation "test-case/{v}/03_TEST-RESULT-{v}-*.csv" ; dcterms:type "optionalSlot" ; dcterms:isPartOf dir:build ; rdfs:label "03 TC 결과(실행일별)"@ko .
+dir:buildItemsDir a skos:Concept ; skos:notation "test-case/{v}/items/" ; dcterms:type "directory" ; dcterms:isPartOf dir:build ; rdfs:label "테스트 항목 폴더"@ko .
+dir:itemRfp a skos:Concept ; skos:notation "test-case/{v}/items/01_RFP-{v}-*.csv" ; dcterms:type "slot" ; dcterms:isPartOf dir:buildItemsDir ; rdfs:label "01 RFP"@ko .
+dir:itemSitemap a skos:Concept ; skos:notation "test-case/{v}/items/02-1_SITEMAP-{v}-*.md" ; dcterms:type "slot" ; dcterms:isPartOf dir:buildItemsDir ; rdfs:label "02-1 IA 구조"@ko .
+dir:itemAccess a skos:Concept ; skos:notation "test-case/{v}/items/02-2_ACCESS-{v}-*.csv" ; dcterms:type "slot" ; dcterms:isPartOf dir:buildItemsDir ; rdfs:label "02-2 접근권한"@ko .
+dir:itemElement a skos:Concept ; skos:notation "test-case/{v}/items/02-3_ELEMENT-{v}-*.csv" ; dcterms:type "slot" ; dcterms:isPartOf dir:buildItemsDir ; rdfs:label "02-3 화면 요소"@ko .
+dir:itemPolicy a skos:Concept ; skos:notation "test-case/{v}/items/03-1_POLICY-{v}-*.csv" ; dcterms:type "slot" ; dcterms:isPartOf dir:buildItemsDir ; rdfs:label "03-1 기능 TC"@ko .
+dir:itemImpact a skos:Concept ; skos:notation "test-case/{v}/items/03-2_IMPACT-{v}-*.md" ; dcterms:type "slot" ; dcterms:isPartOf dir:buildItemsDir ; rdfs:label "03-2 영향표"@ko .
+dir:itemImpactTc a skos:Concept ; skos:notation "test-case/{v}/items/03-3_IMPACT-TC-{v}-*.csv" ; dcterms:type "slot" ; dcterms:isPartOf dir:buildItemsDir ; rdfs:label "03-3 영향 TC"@ko .
+
+dir:contextMemory a skos:Concept ; skos:notation "context-memory/" ; dcterms:type "directory" ; dcterms:isPartOf dir:root ; rdfs:label "중요한 결정·변경 이유 기록"@ko .
+dir:contextMemoryReadme a skos:Concept ; skos:notation "context-memory/README.md" ; dcterms:type "file" ; dcterms:isPartOf dir:contextMemory ; rdfs:label "기록 기준"@ko .
+dir:contextMemoryRecords a skos:Concept ; skos:notation "context-memory/records.ttl" ; dcterms:type "file" ; dcterms:isPartOf dir:contextMemory ; rdfs:label "기록(정본)"@ko ; dcterms:requires dir:registry ; dcterms:requires dir:cmShapes .
+dir:githooks a skos:Concept ; skos:notation ".githooks/" ; dcterms:type "directory" ; dcterms:isPartOf dir:root ; rdfs:label "git 훅(커밋 전 점검)"@ko .
+dir:preCommit a skos:Concept ; skos:notation ".githooks/pre-commit" ; dcterms:type "file" ; dcterms:isPartOf dir:githooks ; rdfs:label "커밋 전 구조·모델·기록 점검"@ko ; dcterms:requires dir:scriptFiles .

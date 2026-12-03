@@ -1,0 +1,8 @@
+# 데이터를 바꾸는 정책 (t2:writes)
+PREFIX t2: <__NS__#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?do ?doId ?pol ?polId ?polLabel ?reqId WHERE {
+  ?pol a t2:Policy ; t2:writes ?do ; skos:notation ?polId ; rdfs:label ?polLabel ; t2:refines/skos:notation ?reqId .
+  ?do skos:notation ?doId .
+} ORDER BY ?doId ?polId

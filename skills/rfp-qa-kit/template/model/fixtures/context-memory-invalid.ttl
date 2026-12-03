@@ -1,0 +1,15 @@
+@prefix dir: <__NS__/dir/> .
+@prefix ds: <__NS__/dataset/> .
+@prefix cm: <__NS__/memory/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+# 위반 예시: 기록 규칙을 하나씩 어긴다
+cm:CM-1 a prov:Entity ; dcterms:type "decision" ; dcterms:date "2026-12-03"^^xsd:date ; dcterms:title "t" ; dcterms:description "d" .
+cm:CM-20261203-90 a prov:Entity ; dcterms:type "memo" ; dcterms:date "2026-12-03"^^xsd:date ; dcterms:title "t" ; dcterms:description "d" .
+cm:CM-20261203-91 a prov:Entity ; dcterms:type "issue" ; dcterms:date "2026-12-03"^^xsd:date ; dcterms:title "t" ; dcterms:description "d" .
+cm:CM-20261203-92 a prov:Entity ; dcterms:type "decision" ; dcterms:date "2026-12-03"^^xsd:date ; dcterms:title "t" ; dcterms:description "d" ; dcterms:relation ds:nothing-v0.1.0 .

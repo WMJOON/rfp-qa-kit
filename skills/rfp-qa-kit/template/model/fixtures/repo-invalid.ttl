@@ -1,0 +1,15 @@
+@prefix dir: <__NS__/dir/> .
+@prefix ds: <__NS__/dataset/> .
+@prefix cm: <__NS__/memory/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+# 위반 예시: 각 항목이 규칙 하나씩을 어긴다
+dir:Bad_Name a skos:Concept ; skos:notation "x/" ; dcterms:type "folder" ; rdfs:label "이름·종류 위반" .
+dir:noLabel a skos:Concept ; skos:notation "y" ; dcterms:type "file" .
+ds:entity-latest a dcat:Dataset ; dcterms:type "entity" ; owl:versionInfo "latest" ; dcterms:created "2026-12-03"^^xsd:date ; dcat:downloadURL <x> .
+ds:sitemap-v0.9 a dcat:Dataset ; dcterms:type "sitemap" ; owl:versionInfo "v0.9" ; dcat:downloadURL <x> .

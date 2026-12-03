@@ -1,0 +1,145 @@
+@prefix t2:   <__NS__#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------------------------------------------------------------
+# __SVC__ QA 규칙(SHACL). 버전과 무관한 기본 데이터다.
+# Core 제약(sh:pattern, sh:minCount 등)은 pyshacl로, sh:sparql 규칙은
+# script/validate.py가 같은 SELECT를 pyoxigraph로 실행한다.
+#
+# IRI 네이밍 컨벤션
+#   스키마      __NS__#<이름>  클래스 UpperCamel, 속성 lowerCamel
+#   요구사항    .../qa/req/REQ-<3자리>              notation = 로컬 이름
+#   세부 정책   .../qa/pol/POL-<요구사항 3자리>-<순번> notation = 로컬 이름, 3자리는 refines 요구사항과 같음
+#   화면        .../qa/scr/<lowerCamel>              notation = 경로(/x/) 또는 lower 토큰
+#   데이터      .../qa/do/<lowerCamel>               notation = lower_snake
+#   화면 모드   .../qa/view/operator, .../qa/view/brand<회사 코드 UpperCamel>  notation = operator 또는 회사 코드
+#   화면 요소   .../qa/ui/<화면 로컬 이름>-<요소 종류>-<2자리>      notation = 로컬 이름
+# ---------------------------------------------------------------
+
+t2:RequirementShape a sh:NodeShape ;
+    sh:targetClass t2:Requirement ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "/req/REQ-[0-9]{3}$" ;
+    sh:property [ sh:path skos:notation ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^REQ-[0-9]{3}$" ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:languageIn ( "ko" ) ] ;
+    sh:property [ sh:path rdfs:comment ; sh:minCount 1 ] ;
+    sh:property [ sh:path t2:category1 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "대분류(t2:category1)가 하나 있어야 한다" ] ;
+    sh:property [ sh:path t2:category2 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "중분류(t2:category2)가 하나 있어야 한다" ] ;
+    sh:property [ sh:path t2:mandatory ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path t2:audience ; sh:minCount 1 ] ;
+    sh:sparql [ sh:message "요구사항에 세부 정책이 하나도 없다" ;
+        sh:select """PREFIX t2:<__NS__#>
+SELECT ?this WHERE { ?this a t2:Requirement FILTER NOT EXISTS { ?p t2:refines ?this } }""" ] ;
+    sh:sparql [ sh:message "notation이 IRI 로컬 이름과 다르다" ;
+        sh:select """PREFIX t2:<__NS__#> PREFIX skos:<http://www.w3.org/2004/02/skos/core#>
+SELECT ?this WHERE { ?this a t2:Requirement ; skos:notation ?n FILTER(!STRENDS(STR(?this), CONCAT('/', STR(?n)))) }""" ] .
+
+t2:PolicyShape a sh:NodeShape ;
+    sh:targetClass t2:Policy ;
+    sh:property [ sh:path t2:testedAs ; sh:minCount 1 ; sh:class t2:AccountRole ; sh:message "점검 계정(t2:testedAs)이 있어야 한다" ] ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "/pol/POL-[0-9]{3}-[0-9]+$" ;
+    sh:property [ sh:path skos:notation ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^POL-[0-9]{3}-[0-9]+$" ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:languageIn ( "ko" ) ] ;
+    sh:property [ sh:path rdfs:comment ; sh:minCount 1 ] ;
+    sh:property [ sh:path t2:refines ; sh:maxCount 1 ; sh:class t2:Requirement ] ;
+    # 출처 RFP: 정책은 어느 RFP 요구사항에서 파생됐는지 t2:refines로 밝힌다. 없으면 빌드는 하되 점검 필요로 표시한다
+    sh:property [ sh:path t2:refines ; sh:minCount 1 ; sh:severity sh:Warning ;
+                  sh:message "출처 RFP 요구사항(t2:refines)이 없는 정책이다. 점검 필요" ] ;
+    sh:property [ sh:path t2:appliesTo ; sh:minCount 1 ; sh:class t2:Screen ] ;
+    sh:property [ sh:path t2:writes ; sh:class t2:DataObject ] ;
+    sh:property [ sh:path t2:testSteps ; sh:maxCount 1 ; sh:languageIn ( "ko" ) ] ;
+    sh:sparql [ sh:message "정책 번호의 3자리가 refines 요구사항 번호와 다르다" ;
+        sh:select """PREFIX t2:<__NS__#> PREFIX skos:<http://www.w3.org/2004/02/skos/core#>
+SELECT ?this WHERE { ?this a t2:Policy ; skos:notation ?n ; t2:refines/skos:notation ?rn
+  FILTER(SUBSTR(STR(?n), 5, 3) != SUBSTR(STR(?rn), 5, 3)) }""" ] ;
+    sh:sparql [ sh:message "notation이 IRI 로컬 이름과 다르다" ;
+        sh:select """PREFIX t2:<__NS__#> PREFIX skos:<http://www.w3.org/2004/02/skos/core#>
+SELECT ?this WHERE { ?this a t2:Policy ; skos:notation ?n FILTER(!STRENDS(STR(?this), CONCAT('/', STR(?n)))) }""" ] .
+
+t2:ScreenShape a sh:NodeShape ;
+    sh:targetClass t2:Screen ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "/scr/[a-z][A-Za-z0-9]*$" ;
+    sh:property [ sh:path skos:notation ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^(/[a-z0-9-]+/|[a-z][a-z0-9_]*)$" ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:languageIn ( "ko" ) ] .
+
+t2:DataObjectShape a sh:NodeShape ;
+    sh:targetClass t2:DataObject ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "/do/[a-z][A-Za-z0-9]*$" ;
+    sh:property [ sh:path skos:notation ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[a-z][a-z0-9]*(_[a-z0-9]+)*$" ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:languageIn ( "ko" ) ] ;
+    # 영향 TC 기대 결과의 근거: 데이터가 바뀌면 화면에서 무엇을 확인하는지
+    sh:property [ sh:path skos:scopeNote ; sh:minCount 1 ; sh:maxCount 1 ; sh:languageIn ( "ko" ) ;
+                  sh:message "DataObject에는 변경 시 확인 기준(skos:scopeNote) 한 개가 필요하다" ] .
+
+# 데이터를 바꾸는 정책은 점검 절차와 되돌리기 방법이 있어야 한다
+t2:WritingPolicyShape a sh:NodeShape ;
+    sh:targetSubjectsOf t2:writes ;
+    sh:property [ sh:path t2:testSteps ; sh:minCount 1 ; sh:pattern "되돌리기:" ;
+                  sh:message "데이터를 바꾸는 정책에는 '되돌리기:'가 들어간 점검 절차(t2:testSteps)가 필요하다" ] .
+
+t2:DependencyShape a sh:NodeShape ;
+    sh:targetSubjectsOf t2:dependsOn ;
+    sh:property [ sh:path t2:dependsOn ; sh:or ( [ sh:class t2:DataObject ] [ sh:class t2:Policy ] ) ] ;
+    sh:sparql [ sh:message "affects를 직접 썼다 (dependsOn만 쓰고 affects는 계산한다)" ;
+        sh:select """PREFIX t2:<__NS__#>
+SELECT ?this WHERE { ?this t2:affects ?x }""" ] ;
+    sh:sparql [ sh:message "자기 자신에 의존한다" ;
+        sh:select """PREFIX t2:<__NS__#>
+SELECT ?this WHERE { ?this t2:dependsOn ?this }""" ] .
+
+t2:SchemaNamingShape a sh:NodeShape ;
+    sh:targetSubjectsOf rdfs:label ;
+    sh:sparql [ sh:message "스키마 클래스는 UpperCamel, 속성은 lowerCamel이어야 한다" ;
+        sh:select """PREFIX owl:<http://www.w3.org/2002/07/owl#>
+SELECT ?this WHERE {
+  { ?this a owl:Class FILTER(!REGEX(STRAFTER(STR(?this), '#'), '^[A-Z][A-Za-z0-9]*$')) }
+  UNION { ?this a ?k VALUES ?k { owl:ObjectProperty owl:DatatypeProperty }
+          FILTER(!REGEX(STRAFTER(STR(?this), '#'), '^[a-z][A-Za-z0-9]*$')) } }""" ] .
+
+t2:ViewShape a sh:NodeShape ;
+    sh:targetClass t2:View ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "/view/(operator|brand[A-Z][A-Za-z0-9]*)$" ;
+    sh:property [ sh:path skos:notation ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[a-z][a-z0-9]*$" ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:languageIn ( "ko" ) ] ;
+    sh:sparql [ sh:message "브랜드 관리자 화면 모드에 회사 코드가 없거나 notation과 다르다" ;
+        sh:select """PREFIX t2:<__NS__#> PREFIX skos:<http://www.w3.org/2004/02/skos/core#>
+SELECT ?this WHERE { ?this a t2:View ; skos:notation ?n FILTER(?n != "operator")
+  FILTER NOT EXISTS { ?this t2:companyCode ?n } }""" ] .
+
+t2:UIElementShape a sh:NodeShape ;
+    sh:targetClass t2:UIElement ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "/ui/[a-z][A-Za-z0-9]*-(button|input|select|table|link)-[0-9]{2}$" ;
+    sh:property [ sh:path skos:notation ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:languageIn ( "ko" ) ] ;
+    sh:property [ sh:path t2:onScreen ; sh:minCount 1 ; sh:maxCount 1 ; sh:class t2:Screen ] ;
+    sh:property [ sh:path t2:elementType ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "button" "input" "select" "table" "link" ) ] ;
+    sh:property [ sh:path t2:role ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "button" "textbox" "checkbox" "radio" "combobox" "table" "link" ) ] ;
+    sh:property [ sh:path t2:availableIn ; sh:minCount 1 ; sh:class t2:View ] ;
+    sh:or ( [ sh:path t2:accessibleName ; sh:minCount 1 ] [ sh:path t2:cssSelector ; sh:minCount 1 ] ) ;
+    sh:sparql [ sh:message "IRI의 화면·요소 종류가 onScreen·elementType과 다르거나 notation이 로컬 이름과 다르다" ;
+        sh:select """PREFIX t2:<__NS__#> PREFIX skos:<http://www.w3.org/2004/02/skos/core#>
+SELECT ?this WHERE { ?this a t2:UIElement ; skos:notation ?n ; t2:onScreen ?s ; t2:elementType ?t
+  BIND(STRAFTER(STR(?s), "/scr/") AS ?sl)
+  FILTER(!STRENDS(STR(?this), CONCAT("/", ?n)) || !STRSTARTS(?n, CONCAT(?sl, "-", ?t, "-"))) }""" ] .
+
+t2:MenuScreenShape a sh:NodeShape ;
+    sh:targetSubjectsOf t2:menuOrder ;
+    sh:property [ sh:path t2:menuSection ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path t2:menuOrder ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path t2:availableIn ; sh:minCount 1 ; sh:class t2:View ] .
+
+# 테스트 계정: 계정 종류 하나, .env 키(아이디·비밀번호) 둘, 비밀번호 값은 넣지 않는다
+t2:TestAccountShape a sh:NodeShape ;
+    sh:targetClass t2:TestAccount ;
+    sh:property [ sh:path t2:accountRole ; sh:minCount 1 ; sh:maxCount 1 ; sh:class t2:AccountRole ; sh:message "테스트 계정에 계정 종류(t2:accountRole)가 하나 있어야 한다" ] ;
+    sh:property [ sh:path t2:envKey ; sh:minCount 2 ; sh:pattern "^[A-Z][A-Z0-9_]*$" ; sh:message "테스트 계정에 .env 키 이름(아이디·비밀번호)이 있어야 한다" ] ;
+    sh:property [ sh:path t2:workplaceScope ; sh:minCount 1 ; sh:message "테스트 계정의 권한 워크플레이스(t2:workplaceScope)가 있어야 한다" ] .

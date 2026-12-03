@@ -1,0 +1,14 @@
+# 회사별 허용 화면: 회사(워크플레이스 관리자 화면 미리보기)마다 화면이 열리는지(t2:availableIn)
+# run_tc.py가 회사를 순회하며 메뉴·주소 접근·헤더·데이터 범위의 기대값으로 쓴다. 파일로 내보내지 않는다.
+PREFIX t2: <__NS__#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?code ?company ?screenLabel ?path ?order ?allowed WHERE {
+  ?view a t2:View ; t2:companyCode ?code ; rdfs:label ?viewLabel .
+  BIND(STRAFTER(STR(?viewLabel), ": ") AS ?company)
+  ?scr a t2:Screen ; rdfs:label ?screenLabel ; skos:notation ?path ; t2:menuOrder ?mo ; t2:menuSection ?sec .
+  # 어느 회사에서든 열리는 화면만 대상
+  FILTER EXISTS { ?scr t2:availableIn ?v2 . ?v2 t2:companyCode ?c2 }
+  BIND(EXISTS { ?scr t2:availableIn ?view } AS ?allowed)
+  BIND(?mo AS ?order)
+} ORDER BY ?code ?order

@@ -1,0 +1,29 @@
+@prefix rm:      <__NS__/repo#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix dcat:    <http://www.w3.org/ns/dcat#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+
+# 저장소 관리 규칙(directory.ttl, dataset-registry.ttl). IRI: dir:<lowerCamel>, ds:<종류>-v<버전>
+# context-memory 기록 규칙은 model/context-memory.shapes.ttl
+# 실행: script/check_repo_model.py (자체 점검 --selftest, 위반 예시 model/fixtures/repo-invalid.ttl)
+
+rm:EntryShape a sh:NodeShape ; sh:targetClass skos:Concept ;
+    sh:pattern "/dir/[a-z][A-Za-z0-9]*$" ;
+    sh:property [ sh:path skos:notation ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ,
+        [ sh:path dcterms:type ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "directory" "file" "files" "slot" "optionalSlot" ) ] ,
+        [ sh:path dcterms:isPartOf ; sh:maxCount 1 ; sh:class skos:Concept ] ,
+        [ sh:path dcterms:requires ; sh:class skos:Concept ] ,
+        [ sh:path rdfs:label ; sh:minCount 1 ] .
+
+rm:DatasetShape a sh:NodeShape ; sh:targetClass dcat:Dataset ;
+    sh:pattern "/dataset/(requirements|entity|sitemap|build)-v[0-9]+(\\.[0-9]+)*$" ;
+    sh:property [ sh:path dcterms:type ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "requirements" "entity" "sitemap" "build" ) ] ,
+        [ sh:path owl:versionInfo ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^v[0-9]+(\\.[0-9]+)*$" ] ,
+        [ sh:path dcterms:created ; sh:minCount 1 ; sh:datatype xsd:date ] ,
+        [ sh:path dcat:downloadURL ; sh:minCount 1 ] ,
+        [ sh:path prov:wasDerivedFrom ; sh:class dcat:Dataset ] .

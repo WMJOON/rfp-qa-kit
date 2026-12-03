@@ -1,0 +1,25 @@
+@prefix t2:   <__NS__#> .
+@prefix req:  <__NS__/req/> .
+@prefix pol:  <__NS__/pol/> .
+@prefix scr:  <__NS__/scr/> .
+@prefix do:   <__NS__/do/> .
+@prefix view: <__NS__/view/> .
+@prefix ui:   <__NS__/ui/> .
+@prefix role: <__NS__/role/> .
+@prefix account: <__NS__/account/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<__NS__/requirements> a owl:Ontology ; owl:imports <__NS__/tbox> ; rdfs:label "__SVC__ QA requirements"@ko ; owl:versionInfo "v0.1.0" ; dcterms:created "__DATE__"^^xsd:date .
+
+# 요구사항(RFP)·세부 정책·계정 종류·테스트 계정. 변경 순서: RFP → 정책 → 데이터·화면 → 빌드
+req:REQ-001 a t2:Requirement ; skos:notation "REQ-001" ; t2:category1 "인증·보안" ; t2:category2 "인증" ; rdfs:label "로그인"@ko ; t2:mandatory true ; t2:audience "공통" ; rdfs:comment "아이디·비밀번호로 로그인한다."@ko .
+pol:POL-001-1 a t2:Policy ; skos:notation "POL-001-1" ; t2:testedAs role:operator ; t2:refines req:REQ-001 ; t2:appliesTo scr:signin ; t2:dependsOn do:account ;
+  rdfs:label "정상 로그인"@ko ; rdfs:comment "올바른 아이디·비밀번호면 첫 화면으로 이동한다."@ko .
+
+role:operator a t2:AccountRole ; skos:notation "operator" ; rdfs:label "서비스 운영자"@ko ; rdfs:comment "모든 메뉴를 본다. .env의 __SVC___ID·__SVC___PW"@ko .
+account:operator01 a t2:TestAccount ; skos:notation "operator01" ; rdfs:label "__NAME__ 서비스 운영자 계정"@ko ; t2:accountRole role:operator ; t2:workplaceScope "전체" ; t2:envKey "__SVC___ID" , "__SVC___PW" .

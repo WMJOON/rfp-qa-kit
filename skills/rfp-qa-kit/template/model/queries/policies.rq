@@ -1,0 +1,23 @@
+# 세부 정책 목록: 적용 화면·의존 데이터·쓰는 데이터를 이름으로 묶어 반환
+PREFIX t2: <__NS__#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?pol ?id ?label ?comment ?reqId ?source ?status ?steps ?account
+  (GROUP_CONCAT(DISTINCT ?scrLabel; separator=", ") AS ?screens)
+  (GROUP_CONCAT(DISTINCT ?scrPath; separator=", ") AS ?paths)
+  (GROUP_CONCAT(DISTINCT ?depLabel; separator=", ") AS ?deps)
+  (GROUP_CONCAT(DISTINCT ?wLabel; separator=", ") AS ?writes)
+  (GROUP_CONCAT(DISTINCT ?scrNote; separator=" ") AS ?scrNotes)
+WHERE {
+  ?pol a t2:Policy ; skos:notation ?id ; rdfs:label ?label ; rdfs:comment ?comment ; t2:appliesTo ?scr .
+  OPTIONAL { ?pol t2:refines/skos:notation ?reqId }  # 출처 RFP 요구사항(없으면 점검 필요)
+  ?scr rdfs:label ?scrLabel ; skos:notation ?scrPath .
+  OPTIONAL { ?scr skos:editorialNote ?scrNote }  # 화면 상태(개발 예정 등)
+  OPTIONAL { ?pol t2:dependsOn/rdfs:label ?depLabel }
+  OPTIONAL { ?pol t2:writes/rdfs:label ?wLabel }
+  OPTIONAL { ?pol dcterms:source ?source }
+  OPTIONAL { ?pol skos:editorialNote ?status }
+  OPTIONAL { ?pol t2:testSteps ?steps }
+  OPTIONAL { ?pol t2:testedAs/rdfs:label ?account }  # 점검 계정
+} GROUP BY ?pol ?id ?label ?comment ?reqId ?source ?status ?steps ?account ORDER BY ?id

@@ -1,0 +1,12 @@
+# 요구사항 목록
+PREFIX t2: <__NS__#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?req ?id ?label ?cat1 ?cat2 ?mandatory ?audience ?comment ?source WHERE {
+  ?req a t2:Requirement ; skos:notation ?id ; rdfs:label ?label ; 
+       t2:mandatory ?mandatory ; t2:audience ?audience ; rdfs:comment ?comment .
+  OPTIONAL { ?req t2:category1 ?cat1 }  # 대분류 (v0.1.0 이전 abox에는 없음)
+  OPTIONAL { ?req t2:category2 ?cat2 }  # 중분류
+  OPTIONAL { ?req dcterms:source ?source }
+} ORDER BY ?id

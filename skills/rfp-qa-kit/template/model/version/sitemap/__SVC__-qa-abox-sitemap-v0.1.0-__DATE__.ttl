@@ -1,0 +1,24 @@
+@prefix t2:   <__NS__#> .
+@prefix req:  <__NS__/req/> .
+@prefix pol:  <__NS__/pol/> .
+@prefix scr:  <__NS__/scr/> .
+@prefix do:   <__NS__/do/> .
+@prefix view: <__NS__/view/> .
+@prefix ui:   <__NS__/ui/> .
+@prefix role: <__NS__/role/> .
+@prefix account: <__NS__/account/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<__NS__/sitemap> a owl:Ontology ; owl:imports <__NS__/tbox> ; rdfs:label "__SVC__ QA sitemap"@ko ; owl:versionInfo "v0.1.0" ; dcterms:created "__DATE__"^^xsd:date .
+
+# 화면·화면 모드·메뉴·화면 요소. 실제 화면을 수집해 채운다(references/example_sitemap.py 참고)
+scr:signin a t2:Screen ; skos:notation "/signin/" ; rdfs:label "로그인"@ko ; t2:dependsOn do:account .
+scr:dashboard a t2:Screen ; skos:notation "/dashboard/" ; rdfs:label "대시보드"@ko ; t2:dependsOn do:account .
+view:operator a t2:View ; skos:notation "operator" ; rdfs:label "서비스 운영자 화면"@ko .
+scr:dashboard t2:menuSection "대시보드" ; t2:menuOrder 1 ; t2:availableIn view:operator .
+ui:signin-input-01 a t2:UIElement ; skos:notation "signin-input-01" ; rdfs:label "아이디 입력란"@ko ; t2:onScreen scr:signin ; t2:elementType "input" ; t2:role "textbox" ; t2:cssSelector "input[type=text]" ; t2:availableIn view:operator .

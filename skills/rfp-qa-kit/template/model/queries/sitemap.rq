@@ -1,0 +1,10 @@
+# 사이트맵: 화면 모드별 메뉴(구분·순서·경로)
+PREFIX t2: <__NS__#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?viewId ?viewLabel ?section ?order ?screenId ?screenLabel ?path WHERE {
+  ?view a t2:View ; skos:notation ?viewId ; rdfs:label ?viewLabel .
+  ?scr a t2:Screen ; t2:availableIn ?view ; t2:menuSection ?section ; t2:menuOrder ?order ;
+       rdfs:label ?screenLabel ; skos:notation ?path .
+  BIND(STRAFTER(STR(?scr), "/scr/") AS ?screenId)
+} ORDER BY (?viewId != "operator") ?viewId ?order
